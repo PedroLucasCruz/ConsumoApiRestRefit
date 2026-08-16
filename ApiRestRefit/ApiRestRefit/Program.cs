@@ -9,30 +9,42 @@ namespace ApiRestRefit
     {
         static async Task Main(string[] args)
         {
-            try
+            var cep = RestService.For<ICepService>("https://viacep.com.br/");
+           
+            string resposta = "s";
+
+            do
             {
-                var cep = RestService.For<ICepService>("https://viacep.com.br/");
-                Console.WriteLine("informe seu cep");
+                Console.WriteLine("Informe seu Cep:");
+                String cepInformado = Console.ReadLine().ToString();
+                try
+                {
+                    Console.WriteLine("Consultando dados de Cep...");
 
-                String cepinformado = Console.ReadLine().ToString();
-                Console.WriteLine("Consultando dados de cep");
+                    //Chamada do refit
+                    var retorno = await cep.GetAnddressAsync(cepInformado);
+                    Console.WriteLine("\nEndereço encontrado:");
 
-                //Chamada do refit
-                var retorno = await cep.GetAnddressAsync(cepinformado);
-             
-               //Console.WriteLine($"\nLogradouro:{retorno.logradouro},\nBairro:{retorno.bairro},\nCidade:{retorno.localidade}");
-                
-                Console.WriteLine(retorno.logradouro.ToString());
-                Console.WriteLine(retorno.bairro.ToString());
-                Console.WriteLine(retorno.localidade.ToString());
 
-                Console.WriteLine("Consultado");
-                Console.ReadKey();
+                    //Console.WriteLine($"\nLogradouro:{retorno.logradouro},\nBairro:{retorno.bairro},\nCidade:{retorno.localidade}");
+
+                    Console.WriteLine(retorno.logradouro.ToString());
+                    Console.WriteLine(retorno.bairro.ToString());
+                    Console.WriteLine(retorno.localidade.ToString());
+
+                    Console.WriteLine("\nConsultado");
+                    //Console.ReadKey();
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine($"Erro na sessão: {e.Message}");
+                }
+                Console.Write("\nDeseja consultar outro Cep? (s/n): ");
+                resposta = Console.ReadLine().ToLower();
             }
-            catch(Exception e)
-            {
-                Console.WriteLine("Erro na sessão: " + e.Message);
-            }
+              while (resposta == "s");
+            
+            Console.WriteLine("\nPrograma finalizado.");
         }
     }
 }
